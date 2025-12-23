@@ -1,0 +1,42 @@
+{% extends 'alerts/base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-black text-slate-900 mb-8 text-center md:text-left">Mes Signalements</h1>
+
+    <div class="space-y-4">
+        {% for p in mes_posts %}
+        <div class="bg-white p-6 rounded-3xl card-shadow border border-slate-100 flex flex-col md:flex-row items-center gap-6">
+            <img src="{{ p.photo.url }}" class="w-24 h-24 rounded-2xl object-cover">
+            
+            <div class="flex-1 text-center md:text-left">
+                <h2 class="text-xl font-bold text-slate-800">{{ p.nom_complet }}</h2>
+                <p class="text-slate-500 text-sm italic">{{ p.lieu_disparition }}</p>
+                <div class="mt-2">
+                    {% if p.statut == 'DISPARU' %}
+                        <span class="text-[10px] bg-red-100 text-red-600 font-bold px-3 py-1 rounded-full uppercase">Recherché</span>
+                    {% else %}
+                        <span class="text-[10px] bg-green-100 text-green-600 font-bold px-3 py-1 rounded-full uppercase">Retrouvé</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                {% if p.statut == 'DISPARU' %}
+                <a href="{% url 'marquer_retrouve' p.pk %}" class="bg-green-600 text-white text-sm font-bold px-4 py-2 rounded-xl hover:bg-green-700 transition">
+                    Marquer comme retrouvé
+                </a>
+                {% endif %}
+                <a href="{% url 'detail_disparition' p.pk %}" class="bg-slate-100 text-slate-600 text-sm font-bold px-4 py-2 rounded-xl hover:bg-slate-200 transition">
+                    Voir
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-12 bg-white rounded-3xl border-2 border-dashed border-slate-200 text-slate-400">
+            Vous n'avez posté aucun signalement pour le moment.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

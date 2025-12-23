@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS.cm | Aide aux personnes disparues</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <a href="/" class="text-2xl font-bold text-blue-900 tracking-tight">SOS<span class="text-red-600">.cm</span></a>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'mes_signalements' %}" class="text-sm font-bold text-slate-600">Mes Posts</a>
+                        <form action="{% url 'logout' %}" method="post" class="inline">{% csrf_token %}<button type="submit" class="text-xs font-bold text-red-500 uppercase">Déconnexion</button></form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-sm font-bold text-slate-600">Connexion</a>
+                    {% endif %}
+                    <a href="{% url 'creer_signalement' %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md">Signaler</a>
+                </div>
+            
+                <div class="md:hidden flex items-center space-x-3">
+                    <a href="{% url 'creer_signalement' %}" class="bg-blue-600 text-white p-2 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg></a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'mes_signalements' %}" class="text-slate-600"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg></a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-sm font-bold text-blue-600">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+
+
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                    <div class="p-4 rounded-2xl border flex items-center shadow-sm animate-pulse
+                        {% if message.tags == 'success' %} bg-emerald-50 border-emerald-100 text-emerald-800 
+                        {% elif message.tags == 'error' %} bg-red-50 border-red-100 text-red-800 
+                        {% else %} bg-blue-50 border-blue-100 text-blue-800 {% endif %}">
+                
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span class="font-bold text-sm">{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-slate-50 border-t border-slate-200 mt-20">
+        <div class="max-w-5xl mx-auto px-6 py-12">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="text-center md:text-left">
+                    <h3 class="text-xl font-black text-blue-900">SOS<span class="text-red-600">.cm</span></h3>
+                    <p class="text-slate-500 text-sm mt-2 max-w-xs">Plateforme citoyenne pour aider les familles camerounaises à retrouver leurs proches.</p>
+                </div>
+            
+                <div class="bg-white p-6 rounded-3xl shadow-xl border border-yellow-100 text-center">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-3">Soutenir le développement</p>
+                    <a href="#" class="inline-flex items-center bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-black px-6 py-3 rounded-2xl transition">
+                        <span class="mr-2">🎁</span> Faire un don (OM/Momo)
+                    </a>
+                </div>
+            </div>
+            
+            <div class="mt-12 pt-8 border-t border-slate-100 text-center text-slate-400 text-[10px] uppercase font-bold tracking-widest">
+                &copy; 2025 SOS.cm - Développé pour la solidarité nationale
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

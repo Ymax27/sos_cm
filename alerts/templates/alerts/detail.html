@@ -1,0 +1,133 @@
+{% extends 'alerts/base.html' %}
+
+{% block content %}
+<div class="bg-white rounded-3xl card-shadow overflow-hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2">
+        <div class="h-[400px] md:h-[600px] relative">
+            <img src="{{ disparition.photo.url }}" class="w-full h-full object-cover">
+            
+            <div class="absolute top-3 left-3">
+                {% if p.statut == 'DISPARU' %}
+                    <span class="bg-red-600 text-white text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-wider shadow-lg">
+                        {{ p.get_statut_display }}
+                    </span>
+                {% else %}
+                    <span class="bg-emerald-500 text-white text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-wider shadow-lg">
+                        {{ p.get_statut_display }}
+                    </span>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div class="p-8 md:p-12 overflow-y-auto">
+            <a href="/" class="text-blue-600 font-bold text-sm uppercase tracking-widest hover:underline">← Retour à la liste</a>
+            
+            <h1 class="text-4xl font-black text-slate-900 mt-6">{{ disparition.nom_complet }}</h1>
+            <p class="text-slate-400 font-medium text-lg mt-2 italic">Signalé à {{ disparition.lieu_disparition }} ({{ disparition.get_region_display }})</p>
+
+            <div class="mt-8 space-y-6">
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                    <h3 class="text-xs font-black uppercase text-slate-400 tracking-widest mb-2">Description Physique</h3>
+                    <p class="text-slate-700 leading-relaxed">{{ disparition.description_physique }}</p>
+                </div>
+
+                <div class="mt-12 bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-sm">
+                    <h3 class="text-xl font-black text-slate-900 mb-6">Commentaires et Soutien</h3>
+                
+                    <form method="post" class="mb-10">
+                        {% csrf_token %}
+                        {{ form.contenu }}
+                        <button type="submit" class="mt-3 bg-blue-600 text-white px-6 py-2 rounded-xl font-bold text-sm hover:bg-blue-700 transition">
+                            Publier
+                        </button>
+                    </form>
+                
+                    <div class="space-y-6">
+                        {% for c in commentaires %}
+                        <div class="flex gap-4">
+                            <div class="w-10 h-10 rounded-full bg-slate-100 flex-shrink-0 flex items-center justify-center font-bold text-slate-400">
+                                {% if c.auteur %}{{ c.auteur.username|slice:":1" }}{% else %}A{% endif %}
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl flex-1">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="font-bold text-sm text-slate-900">
+                                        {% if c.auteur %}{{ c.auteur.username }}{% else %}Anonyme{% endif %}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400 uppercase font-bold">{{ c.date_publication|timesince }}</span>
+                                </div>
+                                <p class="text-slate-600 text-sm leading-relaxed">{{ c.contenu }}</p>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-center text-slate-400 text-sm italic">Aucun message pour le moment. Soyez le premier à soutenir la famille.</p>
+                        {% endfor %}
+                    </div>
+                </div>                
+
+                <div class="flex items-center space-x-6 py-4 border-y border-slate-100 my-6">
+                    
+                    <a href="{% url 'like_disparition' disparition.pk %}" class="flex items-center group transition">
+                        <div class="p-3 rounded-2xl {% if user in disparition.likes.all %} bg-red-50 text-red-600 {% else %} bg-slate-50 text-slate-400 {% endif %} group-hover:scale-110 transition">
+                            <svg class="w-6 h-6" fill="{% if user in disparition.likes.all %}currentColor{% else %}none{% endif %}" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-black text-slate-900">{{ disparition.total_likes }}</p>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Soutiens</p>
+                        </div>
+                    </a>
+
+
+                    <a href="https://api.whatsapp.com/send?text=Aidez-nous à retrouver {{ disparition.nom_complet }}. Plus d'infos ici : {{ request.build_absolute_uri }}" target="_blank" class="flex items-center text-slate-600 hover:text-green-600 transition">
+                        <svg class="w-6 h-6 mr-2 text-green-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.025 3.129l-.694 2.54 2.6-.682c.817.444 1.727.679 2.637.68h.001c3.182 0 5.767-2.586 5.768-5.766 0-3.18-2.585-5.767-5.769-5.767zm3.345 8.232c-.145.408-.737.741-1.018.789-.254.044-.582.072-1.39-.247-.798-.316-1.31-.99-1.408-1.123-.098-.133-.811-1.077-.811-2.055 0-.978.508-1.46.689-1.659.18-.2.393-.249.524-.249h.377c.12 0 .281-.045.44.337.159.383.546 1.332.593 1.431.047.099.078.214.013.343-.065.13-.098.213-.196.326-.098.114-.207.255-.295.343-.1.1-.203.209-.088.406.115.197.51.84 1.092 1.358.75.67 1.382.877 1.578.976.197.098.312.082.426-.049.115-.13.492-.572.623-.768.13-.197.261-.164.441-.098.18.065 1.146.541 1.343.639.197.098.328.147.377.23.049.082.049.475-.096.883z"/></svg>
+                        <span class="font-bold text-sm">Partager</span>
+                    </a>
+                </div>
+        
+            </div>
+
+            <div class="mt-10 border-t pt-8">
+                <h3 class="text-xl font-bold text-slate-900 mb-4">Vous avez une piste ?</h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <a href="tel:6XXXXXX" class="flex items-center justify-center bg-emerald-600 text-white font-bold py-4 rounded-2xl hover:bg-emerald-700 transition shadow-lg">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        Appeler la famille
+                    </a>
+                
+                    <button onclick="document.getElementById('form-indice').classList.toggle('hidden')" class="bg-blue-900 text-white font-bold py-4 rounded-2xl hover:bg-blue-800 transition">
+                        Laisser un message discret
+                    </button>
+                </div>
+            
+                <form id="form-indice" action="{% url 'envoyer_indice' disparition.pk %}" method="POST" class="hidden mt-6 bg-slate-50 p-6 rounded-3xl border border-slate-200">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <input type="text" name="nom" placeholder="Votre nom (optionnel)" class="w-full px-4 py-3 rounded-xl border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500">
+                        <input type="text" name="telephone" placeholder="Votre numéro de téléphone (obligatoire)" class="w-full px-4 py-3 rounded-xl border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500" required>
+                        <textarea name="message" rows="3" placeholder="Détaillez ce que vous savez..." class="w-full px-4 py-3 rounded-xl border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500" required></textarea>
+                        <button type="submit" class="w-full bg-blue-600 text-white font-black py-3 rounded-xl">Envoyer l'indice</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // Initialisation de la carte (coordonnées par défaut du Cameroun si vide)
+    var lat = {{ disparition.latitude|default:3.848 }};
+    var lon = {{ disparition.longitude|default:11.502 }};
+    
+    var map = L.map('map').setView([lat, lon], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    L.marker([lat, lon]).addTo(map)
+        .bindPopup('Lieu de disparition : {{ disparition.lieu_disparition }}')
+        .openPopup();
+</script>
+{% endblock %}
